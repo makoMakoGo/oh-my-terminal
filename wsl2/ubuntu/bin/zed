@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+zed_exe='/mnt/d/Roots/AI-and-LMM/Zed Preview/bin/Zed.exe'
+
+if [[ ! -x "$zed_exe" ]]; then
+  echo "Zed Preview executable not found: $zed_exe" >&2
+  exit 127
+fi
+
+remote="$(whoami)@Ubuntu"
+args=(--wsl "$remote")
+
+if [[ $# -eq 0 ]]; then
+  args+=("$PWD")
+else
+  for arg in "$@"; do
+    if [[ "$arg" == -* ]]; then
+      args+=("$arg")
+    elif [[ -e "$arg" || "$arg" == . || "$arg" == */* ]]; then
+      args+=("$(realpath -m "$arg")")
+    else
+      args+=("$arg")
+    fi
+  done
+fi
+
+if [[ -t 0 && -t 1 ]]; then
+  nohup "$zed_exe" "${args[@]}" >/dev/null 2>&1 &
+  disown || true
+else
+  "$zed_exe" "${args[@]}" >/dev/null 2>&1 &
+fi

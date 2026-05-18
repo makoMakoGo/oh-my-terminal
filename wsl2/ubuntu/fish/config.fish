@@ -21,6 +21,10 @@ else
     end
 end
 
+if test -d "$HOME/.local/bin"
+    fish_add_path -m "$HOME/.local/bin"
+end
+
 if test -d "$HOME/.code-dispatcher/bin"
     fish_add_path -m "$HOME/.code-dispatcher/bin"
 end

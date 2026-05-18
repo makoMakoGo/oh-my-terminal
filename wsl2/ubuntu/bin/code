@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+find_win_code_insiders_from_where() {
+  /mnt/c/Windows/System32/cmd.exe /c where code-insiders 2>/dev/null \
+    | tr -d '\r' \
+    | while IFS= read -r line; do
+        case "$line" in
+          *\\bin\\code-insiders.cmd|*\\bin\\CODE-INSIDERS.CMD|*\\bin\\Code-Insiders.cmd)
+            line="${line%.cmd}"
+            printf '%s\n' "$line"
+            break
+            ;;
+        esac
+      done
+}
+
+find_win_code_insiders_fallback() {
+  local candidate
+  for candidate in \
+    "/mnt/c/Users/<WINDOWS_USER>/AppData/Local/Programs/Microsoft VS Code Insiders/bin/code-insiders" \
+    "/mnt/c/Program Files/Microsoft VS Code Insiders/bin/code-insiders" \
+    "/mnt/c/Program Files (x86)/Microsoft VS Code Insiders/bin/code-insiders"
+  do
+    if [[ -f "$candidate" ]]; then
+      printf '%s\n' "$candidate"
+      return 0
+    fi
+  done
+  return 1
+}
+
+win_code="$(find_win_code_insiders_from_where || true)"
+if [[ -z "${win_code:-}" ]]; then
+  win_code="$(find_win_code_insiders_fallback || true)"
+fi
+
+if [[ -n "${win_code:-}" ]]; then
+  if [[ "$win_code" == /mnt/* ]]; then
+    exec "$win_code" "$@"
+  else
+    exec "$(wslpath -u "$win_code")" "$@"
+  fi
+fi
+
+cat >&2 <<'EOF'
+code: cannot find Windows VS Code Insiders launcher (bin\code-insiders).
+
+Checked:
+  1) `where code-insiders`
+  2) C:\Users\<WINDOWS_USER>\AppData\Local\Programs\Microsoft VS Code Insiders\bin\code-insiders
+  3) C:\Program Files\Microsoft VS Code Insiders\bin\code-insiders
+  4) C:\Program Files (x86)\Microsoft VS Code Insiders\bin\code-insiders
+EOF
+exit 127

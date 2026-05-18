@@ -9,6 +9,7 @@
 | `<WINDOWS_HOME>` | Windows 用户主目录 |
 | `<WSL_HOME>` | WSL 用户主目录 |
 | `<WSL_USER>` | WSL 用户名 |
+| `<WINDOWS_USER>` | Windows 用户名 |
 | `<CUSTOM_ASSETS_DIR>` | 图标、壁纸等个人视觉资源目录 |
 | `<CLINK_INSTALL_DIR>` | clink 安装目录 |
 | `<GIT_FOR_WINDOWS_INSTALL_DIR>` | Git for Windows 安装目录 |

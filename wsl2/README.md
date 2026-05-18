@@ -12,6 +12,8 @@ WSL2 下的 Linux 侧配置，分两层：宿主机层和发行版层。
 | `ubuntu/fish/conf.d/99-oh-my-posh.fish` | 交互模式下延迟加载 oh-my-posh |
 | `ubuntu/fish/conf.d/rustup.fish` | Rust 工具链环境 |
 | `ubuntu/fish/fish_plugins` | 插件清单 |
+| `ubuntu/bin/code` | WSL 侧 `code` wrapper：转发到 Windows VS Code Insiders CLI |
+| `ubuntu/bin/zed` | WSL 侧 `zed` wrapper：用 Zed Preview 的 `--wsl` remote 模式打开 Linux 路径 |
 
 ## 各部分说明
 
@@ -40,12 +42,19 @@ WSL2 下的 Linux 侧配置，分两层：宿主机层和发行版层。
 
 日常实际使用的 Linux 交互环境：
 
-- **`config.fish`**：主入口，负责 greeting、颜色、缩写、工具初始化（nvm / conda / go 等）、自定义 PATH
+- **`config.fish`**：主入口，负责 greeting、颜色、缩写、工具初始化（nvm / conda / go 等）、自定义 PATH，并把 `$HOME/.local/bin` 加入 PATH
 - **`conf.d/99-oh-my-posh.fish`**：只在交互模式下挂载 oh-my-posh 到 prompt
 - **`conf.d/rustup.fish`**：加载 Rust 工具链环境变量
 - **`fish_plugins`**：fisher 插件清单，`fisher update` 时读取
 
 `config.fish` 管总体行为，`conf.d/` 按主题拆分启动逻辑。
+
+### WSL editor wrappers
+
+`ubuntu/bin/` 保存 Linux 侧命令 wrapper，适合同步到 `$HOME/.local/bin`：
+
+- `code`：在 `appendWindowsPath=false` 时仍可调用 Windows 侧 VS Code Insiders 的 `code-insiders` launcher。
+- `zed`：调用 Windows Zed Preview，并显式使用 `--wsl <WSL_USER>@Ubuntu <linux-path>`，避免把 WSL 路径当普通 Windows workspace 打开。
 
 ## 怎么看
 
